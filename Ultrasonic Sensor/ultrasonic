@@ -1,0 +1,54 @@
+
+// Pin definitions
+const int trigPin = 9;
+const int echoPin = 10;
+const int buzzerPin = 8;
+
+// Variables for duration and distance calculation
+long duration;
+float distanceCm;
+
+void setup() {
+  // Initialize Serial Communication
+  Serial.begin(9600);
+
+  // Configure pin modes
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(buzzerPin, OUTPUT);
+
+  // Keep buzzer OFF initially (Active-Low)
+  digitalWrite(buzzerPin, HIGH);
+}
+
+void loop() {
+  // Clear the trigger pin
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  // Send ultrasonic pulse
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // Read echo duration
+  duration = pulseIn(echoPin, HIGH);
+
+  // Calculate distance in centimeters
+  distanceCm = (duration * 0.0343) / 2.0;
+
+  // Display distance on Serial Monitor
+  Serial.print("Distance: ");
+  Serial.print(distanceCm);
+  Serial.println(" cm");
+
+  // Control active-low buzzer
+  if (distanceCm > 0 && distanceCm < 15.0) {
+    digitalWrite(buzzerPin, LOW);  // Buzzer ON
+  } else {
+    digitalWrite(buzzerPin, HIGH); // Buzzer OFF
+  }
+
+  // Delay for stable readings
+  delay(200);
+}
